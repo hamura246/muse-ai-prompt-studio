@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11111b">
+<title>MUSE AI PROMPT STUDIO</title>
+<style>
+:root{--bg:#0c0d16;--panel:#151725;--panel2:#1d2031;--line:#2b3046;--txt:#f4f5ff;--muted:#a7abc2;--accent:#9b7bff;--accent2:#56d6d0;--good:#56d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20203d 0,#0c0d16 52%);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:920px;margin:auto;padding:20px 14px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-weight:850;letter-spacing:.04em}.brand span{color:var(--accent)}.pill{border:1px solid #3b4260;border-radius:99px;padding:5px 10px;color:#c7c9dc;font-size:12px}
+h1{font-size:clamp(26px,7vw,42px);line-height:1.08;margin:12px 0}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--muted);max-width:650px}.card{background:linear-gradient(150deg,#191b2b,#121421);border:1px solid var(--line);border-radius:18px;padding:17px;margin:15px 0;box-shadow:0 12px 35px #0003}.steps{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.step{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}.step.active{border-color:var(--accent);color:white;background:#9b7bff20}
+label{display:block;font-size:13px;color:#c6c9dc;margin:12px 0 6px}input,select,textarea{width:100%;border:1px solid #363b55;border-radius:11px;background:#0e1020;color:var(--txt);padding:12px;font:inherit;outline:none}textarea{min-height:90px;resize:vertical}input[type=file]{padding:10px}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button,.button{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:white;font-weight:700;font-size:14px;cursor:pointer}.secondary{background:#282c43;border:1px solid #3b4260}.teal{background:#176c70}.danger{background:#5a3040}.hint{color:var(--muted);font-size:12px}.preview{width:100%;max-height:330px;object-fit:contain;background:#090a11;border-radius:12px;margin-top:10px}.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.frames img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:9px;background:#080910;border:1px solid var(--line)}.out{min-height:220px;font:12px/1.5 ui-monospace,SFMono-Regular,monospace}.status{color:var(--good);font-size:13px;min-height:20px}.hidden{display:none!important}.check{display:flex;gap:9px;align-items:center}.check input{width:auto;accent-color:var(--accent)}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:14px}.wrap{padding:15px 12px 45px}.frames{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">MUSE <span>AI</span> PROMPT STUDIO</div><div class="pill">Standalone • v1.0</div></header>
+  <h1>Ubah referensi jadi <span style="color:var(--accent)">AI Prompt</span></h1>
+  <p class="sub">Upload video, ambil frame penting, analisis konsep melalui Muse, lalu susun prompt dan JSON yang bisa dibagikan. Wajah dapat diganti memakai foto referensi <b>@image</b>.</p>
+  <div class="steps"><span class="step active">1 Upload</span><span class="step">2 Analisis di Muse</span><span class="step">3 Susun prompt</span><span class="step">4 Ekspor & share</span></div>
+
+  <section class="card">
+    <h2>01 · Upload video referensi</h2>
+    <label for="videoFile">Pilih video (MP4 / MOV)</label>
+    <input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/*">
+    <video id="video" class="preview hidden" controls playsinline></video>
+    <div class="btns"><button id="extractBtn" class="secondary" disabled>Ambil 3 frame penting</button><button id="clearVideo" class="secondary">Hapus video</button></div>
+    <p class="hint">Frame dipilih pada sekitar 15%, 50%, dan 85% durasi. Pemrosesan berlangsung di browser; video tidak diunggah ke server oleh aplikasi ini.</p>
+    <div id="frames" class="frames"></div>
+    <p id="videoStatus" class="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>02 · Kirim analisis ke Muse</h2>
+    <p class="hint">Salin instruksi ini ke percakapan Muse. Lampirkan frame hasil ekstraksi secara manual di Muse, lalu minta Muse mengembalikan analisis terstruktur. Tempel hasilnya pada kolom berikut.</p>
+    <textarea id="analysisRequest" readonly>Analisis frame referensi ini sebagai satu konsep video. Uraikan secara spesifik: subjek, pakaian/aksesori, lokasi, latar, pose, urutan aksi, gerakan tubuh, ekspresi, gerakan kamera, sudut kamera, pencahayaan, warna, suasana, tempo/timing, dan transisi. Pertahankan konsep asli; jangan menambah aksi yang tidak terlihat. Pisahkan identitas wajah dari elemen konsep agar wajah dapat diganti dengan @image. Jika detail tidak terlihat, tandai sebagai tidak diketahui. Kembalikan hasil dalam JSON valid dan ringkasan prompt video.</textarea>
+    <div class="btns"><button id="copyRequest">Salin instruksi Muse</button></div>
+    <label for="analysis">Tempel hasil analisis dari Muse</label>
+    <textarea id="analysis" placeholder="Tempel analisis Muse di sini. Contoh: Subjek berjalan mendekati kamera, kamera tracking mundur, pencahayaan malam..."></textarea>
+    <p class="hint">Aplikasi ini tidak mengklaim menganalisis video dengan AI secara otomatis. Analisis visual dilakukan oleh Muse setelah Anda mengirim frame dan instruksi.</p>
+  </section>
+
+  <section class="card">
+    <h2>03 · Pengaturan prompt</h2>
+    <div class="grid">
+      <div><label for="model">Model tujuan</label><select id="model"><option>CapCut AI</option><option>Seedance</option><option>Wan 2.2</option><option>Universal</option></select></div>
+      <div><label for="ratio">Rasio</label><select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option></select></div>
+    </div>
+    <label for="faceRef">Referensi wajah</label><input id="faceRef" value="@image" placeholder="@image">
+    <label class="check"><input id="faceEnabled" type="checkbox" checked> Aktifkan penggantian wajah</label>
+    <label class="check"><input id="preserve" type="checkbox" checked> Preserve original concept</label>
+    <label for="extra">Catatan tambahan (opsional)</label><textarea id="extra" placeholder="Contoh: hasil realistis, gerakan natural, jangan mengubah pakaian atau latar..."></textarea>
+    <div class="btns"><button id="generate">Buat prompt + JSON</button></div>
+    <p id="genStatus" class="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>04 · Hasil prompt</h2>
+    <label for="promptOut">Prompt siap salin</label><textarea id="promptOut" class="out" placeholder="Prompt akan muncul di sini..."></textarea>
+    <div class="btns"><button id="copyPrompt">Salin prompt</button></div>
+    <label for="jsonOut">JSON terstruktur</label><textarea id="jsonOut" class="out" spellcheck="false" placeholder="JSON akan muncul di sini..."></textarea>
+    <div class="btns"><button id="copyJson">Salin JSON</button><button id="downloadJson" class="secondary">Unduh JSON</button><button id="share" class="teal">Bagikan teks</button></div>
+    <p id="shareStatus" class="status" aria-live="polite"></p>
+  </section>
+  <footer>MUSE AI PROMPT STUDIO · Data video diproses lokal di browser. Jangan unggah foto/video orang lain tanpa izin.</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let videoUrl = null, frameData = [];
+function status(id,msg){$(id).textContent=msg}
+async function copyText(value, id){
+  if(!value.trim()){status(id,'Belum ada konten untuk disalin.');return}
+  try{await navigator.clipboard.writeText(value);status(id,'Berhasil disalin.')}
+  catch(e){const el=document.createElement('textarea');el.value=value;document.body.appendChild(el);el.select();document.execCommand('copy');el.remove();status(id,'Teks disalin.')}
+}
+$('videoFile').addEventListener('change',()=>{
+ const f=$('videoFile').files[0]; if(!f)return;
+ if(videoUrl)URL.revokeObjectURL(videoUrl);
+ videoUrl=URL.createObjectURL(f);$('video').src=videoUrl;$('video').classList.remove('hidden');
+ $('extractBtn').disabled=false;$('frames').innerHTML='';frameData=[];status('videoStatus','Video siap. Tekan Ambil 3 frame penting.');
+});
+$('clearVideo').addEventListener('click',()=>{
+ if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=null;$('video').removeAttribute('src');$('video').load();$('video').classList.add('hidden');$('videoFile').value='';$('frames').innerHTML='';frameData=[];$('extractBtn').disabled=true;status('videoStatus','Video dihapus.');
+});
+$('extractBtn').addEventListener('click',async()=>{
+ const v=$('video');if(!v.src)return;
+ status('videoStatus','Sedang mengambil frame...');
+ try{
+  if(!Number.isFinite(v.duration)||v.duration===0)await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej});
+  const times=[v.duration*.15,v.duration*.5,v.duration*.85], wrap=$('frames');wrap.innerHTML='';frameData=[];
+  for(let i=0;i<times.length;i++){
+   await new Promise((res,rej)=>{v.onseeked=res;v.onerror=rej;v.currentTime=Math.min(times[i],Math.max(0,v.duration-.1))});
+   const c=document.createElement('canvas');c.width=540;c.height=Math.round(540*v.videoHeight/v.videoWidth);
+   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+   const data=c.toDataURL('image/jpeg',.78);frameData.push({time:times[i],data});
+   const img=document.createElement('img');img.src=data;img.alt='Frame '+(i+1);img.title='Frame '+(i+1)+' · '+times[i].toFixed(1)+' detik';wrap.appendChild(img);
+  }
+  status('videoStatus','3 frame berhasil dibuat. Simpan atau lampirkan frame ke percakapan Muse secara manual.');
+ }catch(e){status('videoStatus','Gagal mengambil frame. Coba video MP4 lain atau browser yang mendukung pemrosesan video.')}
+});
+$('copyRequest').addEventListener('click',()=>copyText($('analysisRequest').value,'videoStatus'));
+$('generate').addEventListener('click',()=>{
+ const analysis=$('analysis').value.trim();if(!analysis){status('genStatus','Tempel hasil analisis Muse terlebih dahulu.');return}
+ const model=$('model').value,ratio=$('ratio').value,face=$('faceEnabled').checked,ref=$('faceRef').value.trim()||'@image',preserve=$('preserve').checked,extra=$('extra').value.trim();
+ const prompt=[
+  'Recreate the supplied reference video concept as closely as possible for '+model+'.',
+  'REFERENCE ANALYSIS: '+analysis,
+  preserve?'PRESERVE ORIGINAL CONCEPT: keep the original scene structure, subject action, pose, choreography, camera movement, camera angle, clothing, accessories, environment, lighting, color palette, timing and transitions. Do not invent new actions or redesign the scene.':'Follow the reference analysis while allowing reasonable creative interpretation.',
+  face?'FACE IDENTITY: use '+ref+' as the identity/face reference for the main subject. Change only the face identity; preserve the reference concept, hairstyle and other appearance details unless the user explicitly requests otherwise. Maintain natural facial proportions and consistent identity throughout the clip.':'Do not replace the face; retain the original subject identity.',
+  'FORMAT: vertical '+ratio+' video. Aim for realistic, coherent motion, stable anatomy, consistent subject appearance and temporal continuity.',
+  extra?'ADDITIONAL NOTES: '+extra:'',
+  'Avoid: face distortion, identity drift, flicker, warped hands, unnatural movement, inconsistent clothing, unintended scene changes, random camera cuts.'
+ ].filter(Boolean).join('\n\n');
+ const obj={project:'MUSE AI PROMPT STUDIO',version:'1.0',input:{type:'video',analysis_source:'Muse (manual copy/paste)',frames_extracted:frameData.length,frame_timestamps_seconds:frameData.map(x=>Number(x.time.toFixed(2)))},target:{model,aspect_ratio:ratio},mode:{name:preserve?'preserve_original_concept':'creative_interpretation',preserve_original_concept:preserve},face_replacement:{enabled:face,reference:face?ref:null,change_face_only:face,maintain_identity_consistency:face},reference_analysis:analysis,prompt,negative_prompt:['face distortion','identity drift','flicker','warped hands','unnatural motion','inconsistent clothing','unintended scene changes'],additional_notes:extra||null,disclaimer:'Generated prompt specification; actual model capabilities and controls depend on the selected CapCut feature/model.'};
+ $('promptOut').value=prompt;$('jsonOut').value=JSON.stringify(obj,null,2);status('genStatus','Prompt dan JSON berhasil dibuat.');
+});
+$('copyPrompt').addEventListener('click',()=>copyText($('promptOut').value,'shareStatus'));
+$('copyJson').addEventListener('click',()=>copyText($('jsonOut').value,'shareStatus'));
+$('downloadJson').addEventListener('click',()=>{
+ if(!$('jsonOut').value.trim()){status('shareStatus','Buat JSON terlebih dahulu.');return}
+ const blob=new Blob([$('jsonOut').value],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='muse-ai-prompt.json';a.click();URL.revokeObjectURL(url);status('shareStatus','File JSON diunduh.');
+});
+$('share').addEventListener('click',async()=>{
+ const txt='MUSE AI PROMPT STUDIO\n\n'+$('promptOut').value+'\n\nJSON:\n'+$('jsonOut').value;
+ if(!$('promptOut').value.trim()){status('shareStatus','Buat prompt terlebih dahulu.');return}
+ if(navigator.share){try{await navigator.share({title:'MUSE AI Prompt',text:txt});status('shareStatus','Menu berbagi dibuka.')}catch(e){status('shareStatus','Berbagi dibatalkan atau tidak tersedia.')}}
+ else copyText(txt,'shareStatus');
+});
+</script>
+</body></html>
