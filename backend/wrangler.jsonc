@@ -1,0 +1,27 @@
+{
+  // Backend proxy pribadi untuk MUSE AI PROMPT STUDIO.
+  // Jangan menaruh MODEL_API_KEY, passphrase hash, atau signing key di file ini.
+  "name": "muse-ai-prompt-studio-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    // Origin GitHub Pages pemilik; tanpa path repository.
+    "ALLOWED_ORIGIN": "https://hamura246.github.io",
+    "META_MODEL": "muse-spark-1.3",
+    "MAX_VIDEO_BYTES": "26214400",
+    "MAX_IMAGE_BYTES": "10485760",
+    "MAX_DURATION_SECONDS": "30",
+    "MAX_ANALYSES_PER_DAY": "20",
+    "DAILY_BUDGET_USD": "1"
+  },
+  // Aktifkan setelah database D1 dibuat dan database_id diisi oleh pemilik.
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "muse-ai-prompt-studio-api",
+  //     "database_id": "ISI_DATABASE_ID_DARI_CLOUDFLARE",
+  //     "migrations_dir": "migrations"
+  //   }
+  // ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "muse-ai-prompt-studio-api",
+  "private": true,
+  "scripts": {
+    "check": "node --check src/index.js && node --check src/meta.js && node --check src/ledger.js && node --check src/schema.js && node --check scripts/mock-server.mjs",
+    "test": "node --test",
+    "mock": "node scripts/mock-server.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
